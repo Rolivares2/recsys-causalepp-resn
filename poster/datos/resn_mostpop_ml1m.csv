@@ -1,0 +1,5 @@
+# MostPop con el evaluador de ReSN en ML-1M (protocolos Common y Debiased, K=20).
+# Fuente: Tabla 1 del informe intermedio (baselines_simple.py).
+protocolo,ndcg,pop_share,coverage
+common,0.193,1.00,0.03
+debiased,0.035,0.99,0.06

@@ -1,0 +1,44 @@
+{
+ "recall": [
+  0.11457635346212236
+ ],
+ "precision": [
+  0.08333333333333331
+ ],
+ "ndcg": [
+  0.09288397257859747
+ ],
+ "averageRating": [
+  3.7918425272902887
+ ],
+ "recall@3": [
+  0.21526175961659838
+ ],
+ "precision@3": [
+  0.43243243243243235
+ ],
+ "best_epoch": 0,
+ "mrr": [
+  0.16385580340043718
+ ],
+ "pop_share": [
+  0.5666666666666667
+ ],
+ "novelty": [
+  9.559856290388266
+ ],
+ "coverage": [
+  0.08372365339578454
+ ],
+ "dataset": "MovieLens-1M",
+ "backbone": "LightGCN",
+ "method": "CausalEPP-inv",
+ "seed": 21,
+ "eval_split": "test",
+ "topk": 20,
+ "model_path": "model/MovieLens-1M/2026-12-01 11.58.41_LightGCN_CausalEPP_pid2112.pth",
+ "variant_env": {
+  "CEPP_LOAD_POP": "1",
+  "CEPP_INV": "1"
+ }
+}

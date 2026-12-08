@@ -1,0 +1,43 @@
+{
+ "recall": [
+  0.0929719459190499
+ ],
+ "precision": [
+  0.08214285714285716
+ ],
+ "ndcg": [
+  0.09188803548240743
+ ],
+ "averageRating": [
+  3.7613589985893694
+ ],
+ "recall@3": [
+  0.17052608988092863
+ ],
+ "precision@3": [
+  0.35135135135135137
+ ],
+ "best_epoch": 0,
+ "mrr": [
+  0.18450696047445286
+ ],
+ "pop_share": [
+  0.44206349206349205
+ ],
+ "novelty": [
+  9.759999585912231
+ ],
+ "coverage": [
+  0.164519906323185
+ ],
+ "dataset": "MovieLens-1M",
+ "backbone": "MF",
+ "method": "TIDE",
+ "seed": 20,
+ "eval_split": "test",
+ "topk": 20,
+ "model_path": "model/MovieLens-1M/2026-12-01 16.10.53_MF_TIDE_pid66251.pth",
+ "variant_env": {
+  "CEPP_LOAD_POP": "1"
+ }
+}

@@ -1,0 +1,8 @@
+% Versión A1 (84,1 x 59,4 cm) del póster: escala main.pdf (A0) a 1/sqrt(2) sin rearmarlo.
+% Compilar main.tex primero y luego: pdflatex poster_a1.tex
+\documentclass{article}
+\usepackage[paperwidth=841mm,paperheight=594mm,margin=0mm]{geometry}
+\usepackage{pdfpages}
+\begin{document}
+\includepdf[width=\paperwidth,height=\paperheight,keepaspectratio]{main.pdf}
+\end{document}

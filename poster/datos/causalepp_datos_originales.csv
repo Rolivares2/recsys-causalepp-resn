@@ -1,0 +1,20 @@
+# Reproducción de CausalEPP en sus datasets originales (LightGCN, K=20, evaluador de CausalEPP).
+# Los JSON de estas corridas se perdieron con la corrupción de WSL; los valores se transcriben de las
+# colas de ejecución (cola1.log, sesión tmux "cepp") y de la Tabla 2 del informe intermedio.
+# Si recuperas los JSON (~/CausalEPP/results/{Ciao,Amazon-Music}_*.json), usa --cepp_orig_dir y este CSV se ignora.
+dataset,metodo,semilla,recall,ndcg,fuente
+Ciao,base,20,0.0207,0.0131,informe intermedio (Tabla 2)
+Ciao,base,22,0.02066,0.01370,cola1.log 13:56:29
+Ciao,PDA,20,0.0360,0.0187,informe intermedio (Tabla 2)
+Ciao,TIDE,20,0.0445,0.0165,informe intermedio (Tabla 2)
+Ciao,CausalEPP,20,0.0235,0.0137,informe intermedio (Tabla 2)
+Ciao,CausalEPP,21,0.02527,0.01411,cola1.log 13:41:24
+Ciao,CausalEPP,22,0.02537,0.01417,cola1.log 14:04:56
+Ciao,CausalEPP-pop,20,0.03917,0.01849,cola1.log 14:18:18 (CEPP_LOAD_POP=1)
+Amazon-Music,base,20,0.0485,0.0080,informe intermedio (Tabla 2)
+Amazon-Music,base,21,0.04367,0.00726,cola1.log 13:43:49
+Amazon-Music,base,22,0.04861,0.00848,cola1.log 14:08:16
+Amazon-Music,PDA,20,0.0580,0.0115,informe intermedio (Tabla 2)
+Amazon-Music,TIDE,20,0.0641,0.0138,informe intermedio (Tabla 2)
+Amazon-Music,CausalEPP,21,0.06604,0.01396,cola1.log 13:46:54
+Amazon-Music,CausalEPP,22,0.06293,0.01414,cola1.log 14:11:17

@@ -1,0 +1,43 @@
+{
+ "recall": [
+  0.06292854314137254
+ ],
+ "precision": [
+  0.012873399715504977
+ ],
+ "ndcg": [
+  0.014143064048005864
+ ],
+ "averageRating": [
+  4.5212765957446805
+ ],
+ "recall@3": [
+  0.4614035126534897
+ ],
+ "precision@3": [
+  0.6775956284153007
+ ],
+ "best_epoch": 0,
+ "mrr": [
+  0.0751293696116079
+ ],
+ "pop_share": [
+  0.1965860597439545
+ ],
+ "novelty": [
+  11.049850113741234
+ ],
+ "coverage": [
+  0.09052690582959641
+ ],
+ "dataset": "Amazon-Music",
+ "backbone": "LightGCN",
+ "method": "CausalEPP",
+ "seed": 22,
+ "eval_split": "test",
+ "topk": 20,
+ "model_path": "model/Amazon-Music/2026-12-01 16.12.41_LightGCN_CausalEPP_pid66736.pth",
+ "variant_env": {
+  "CEPP_LOAD_POP": "0"
+ }
+}

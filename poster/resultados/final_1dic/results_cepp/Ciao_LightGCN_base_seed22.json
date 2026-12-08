@@ -1,0 +1,43 @@
+{
+ "recall": [
+  0.02065581991306421
+ ],
+ "precision": [
+  0.0120754716981132
+ ],
+ "ndcg": [
+  0.013703280154844988
+ ],
+ "averageRating": [
+  3.94973544973545
+ ],
+ "recall@3": [
+  0.24093742873141394
+ ],
+ "precision@3": [
+  0.5187969924812033
+ ],
+ "best_epoch": 0,
+ "mrr": [
+  0.08762049386574806
+ ],
+ "pop_share": [
+  0.3279245283018868
+ ],
+ "novelty": [
+  11.742171241583057
+ ],
+ "coverage": [
+  0.1722976134768367
+ ],
+ "dataset": "Ciao",
+ "backbone": "LightGCN",
+ "method": "base",
+ "seed": 22,
+ "eval_split": "test",
+ "topk": 20,
+ "model_path": "model/Ciao/2026-12-01 17.01.25_LightGCN_base_pid78861.pth",
+ "variant_env": {
+  "CEPP_LOAD_POP": "0"
+ }
+}

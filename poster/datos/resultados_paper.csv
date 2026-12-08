@@ -1,0 +1,10 @@
+# Valores reportados por los autores originales (NDCG; K=20, salvo Coat y Yahoo!R3 con K=5).
+# CausalEPP: Tan et al., KDD 2025 (arXiv 2505.14310v2), Tabla 1 (backbone LightGCN; fila "CausalEPP", sin intervención en inferencia).
+# ReSN: Lin et al., WSDM 2025 (arXiv 2404.12008v6), Tabla 3 (backbone MF; Com = Common, Deb = Debiased, Uni = Uniform).
+metodo,dataset,protocolo,k,base,ndcg_base_paper,ndcg_metodo_paper,fuente
+CausalEPP,Ciao,temporal,20,LightGCN,0.0091,0.0112,Tan et al. 2025 Tabla 1
+CausalEPP,Amazon-Music,temporal,20,LightGCN,0.0090,0.0145,Tan et al. 2025 Tabla 1
+ReSN,ML-1M,common,20,MF,0.3572,0.3857,Lin et al. 2025 Tabla 3
+ReSN,ML-1M,debiased,20,MF,0.1490,0.1745,Lin et al. 2025 Tabla 3
+ReSN,Coat,uniform,5,MF,0.5551,0.5871,Lin et al. 2025 Tabla 3
+ReSN,Yahoo!R3,uniform,5,MF,0.6672,0.6792,Lin et al. 2025 Tabla 3

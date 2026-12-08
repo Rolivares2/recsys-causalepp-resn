@@ -1,0 +1,7 @@
+# Tamaño de cada split usado en el póster.
+# Fuentes: salida de prepare_dataset.py y export_split_to_resn.py (notebook colab_ml1m.ipynb, celdas 4 y 9)
+# y la primera línea de cada log de ReSN (logs_resn/*_MF_reg0_seed0.log).
+protocolo,usado_por,usuarios,items,train,val,test,usuarios_test,fuente
+Temporal,CausalEPP y ReSN,6040,3416,994250,2603,2758,126,prepare_dataset.py / export_split_to_resn.py
+Common,ReSN,6040,3952,720123,80044,200042,,logs_resn/ml-1m_common_MF_reg0_seed0.log
+Debiased,ReSN,6040,3952,760274,84414,155521,,logs_resn/ml-1m_debiased_MF_reg0_seed0.log

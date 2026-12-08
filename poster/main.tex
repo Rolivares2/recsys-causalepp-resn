@@ -1,0 +1,426 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Jacobs Landscape Poster
+% LaTeX Template
+% Version 1.0 (29/03/13)
+%
+% Created by:
+% Computational Physics and Biophysics Group, Jacobs University
+% https://teamwork.jacobs-university.de:8443/confluence/display/CoPandBiG/LaTeX+Poster
+%
+% Further modified by:
+% Nathaniel Johnston (nathaniel@njohnston.ca)
+%
+% This template has been downloaded from:
+% http://www.LaTeXTemplates.com
+%
+% License:
+% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% Póster del proyecto final de IIC3633 Sistemas Recomendadores (2026-2).
+%
+% Cómo compilar:
+%   1) python scripts/generar_figuras_y_tablas.py   (crea figs/*.pdf y tablas/*.tex desde los resultados)
+%   2) pdflatex main.tex                             (dos veces)
+%
+% Todo número, tabla y figura de este archivo viene de figs/ o tablas/ (generados por el script);
+% aquí solo hay texto. El logo de la universidad va en img/logo_uc.png.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%----------------------------------------------------------------------------------------
+%	PAQUETES Y CONFIGURACIÓN
+%----------------------------------------------------------------------------------------
+
+\documentclass[final]{beamer}
+
+\usepackage[utf8]{inputenc}
+\IfFileExists{spanish.ldf}{\usepackage[spanish,es-nodecimaldot]{babel}}{} % separación silábica en español
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}} % signo menos (−) que escribe el script
+
+\usepackage[scale=1.0]{beamerposter} % Use the beamerposter package for laying out the poster
+
+\usetheme{confposter} % Use the confposter theme supplied with this template
+
+\setbeamercolor{block title}{fg=ngreen,bg=white} % Colors of the block titles
+\setbeamercolor{block body}{fg=black,bg=white} % Colors of the body of blocks
+\setbeamercolor{block alerted title}{fg=white,bg=dblue!70} % Colors of the highlighted block titles
+\setbeamercolor{block alerted body}{fg=black,bg=dblue!10} % Colors of the body of highlighted blocks
+% Many more colors are available for use in beamerthemeconfposter.sty
+\colorlet{tinta2}{black!65} % gris para notas al pie de tabla
+
+% Texto sin serifa en todo el póster (se lee mejor a distancia)
+\renewcommand{\familydefault}{\sfdefault}
+\setbeamerfont{block body}{family=\sffamily}
+\setbeamerfont{block title}{size=\Large,series=\bfseries}
+
+%-----------------------------------------------------------
+% Define the column widths and overall poster size
+% To set effective sepwid, onecolwid and twocolwid values, first choose how many columns you want and how much separation you want between columns
+% In this template, the separation width chosen is 0.024 of the paper width and a 4-column layout
+% onecolwid should therefore be (1-(# of columns+1)*sepwid)/# of columns e.g. (1-(4+1)*0.024)/4 = 0.22
+% Set twocolwid to be (2*onecolwid)+sepwid = 0.464
+% Set threecolwid to be (3*onecolwid)+2*sepwid = 0.708
+
+\newlength{\sepwid}
+\newlength{\onecolwid}
+\newlength{\twocolwid}
+\newlength{\threecolwid}
+\setlength{\paperwidth}{46.8in} % A0 horizontal: 1189 mm
+\setlength{\paperheight}{33.1in} % A0 horizontal: 841 mm
+\setlength{\sepwid}{0.024\paperwidth} % Separation width (white space) between columns
+\setlength{\onecolwid}{0.22\paperwidth} % Width of one column
+\setlength{\twocolwid}{0.464\paperwidth} % Width of two columns
+\setlength{\threecolwid}{0.708\paperwidth} % Width of three columns
+\setlength{\topmargin}{-0.5in} % Reduce the top margin size
+%-----------------------------------------------------------
+
+\usepackage{graphicx}  % Required for including images
+\graphicspath{{figs/}{img/}}
+\usepackage{booktabs} % Top and bottom rules for tables
+\usepackage{amsmath,amssymb}
+
+\renewcommand{\figurename}{Figura}
+\setbeamertemplate{caption}{\small\structure{\insertcaptionname~\insertcaptionnumber:}~\insertcaption}
+\renewcommand{\tablename}{Tabla}
+
+% Números y frases que se citan en el texto (generados por el script)
+\input{tablas/cifras.tex}
+
+% Atajos de escritura
+\newcommand{\cod}[1]{\texttt{#1}}                    % nombres de código
+\newcommand{\pregunta}[1]{{\color{jblue}\bfseries #1}} % pregunta de investigación
+\newcommand{\clave}[1]{\textbf{#1}}                  % ideas clave en el texto
+\newcommand{\nota}[1]{{\small\color{tinta2}#1}}      % notas al pie de tabla
+
+% Enlace al repositorio con el código (se imprime solo si no está vacío)
+\def\repo{} % p. ej. \def\repo{github.com/usuario/repositorio}
+
+% Logo de la universidad: si falta img/logo_uc.png, se muestra un recuadro que lo recuerda
+\newcommand{\logouc}{%
+  \IfFileExists{img/logo_uc.png}{\includegraphics[height=6cm]{logo_uc.png}}%
+  {\fbox{\parbox[c][4cm][c]{14cm}{\centering\large Falta \texttt{img/logo\_uc.png}}}}}
+
+%----------------------------------------------------------------------------------------
+%	CABECERA: título a la izquierda, logo UC a la derecha (como en los pósters del curso)
+%----------------------------------------------------------------------------------------
+
+\setbeamertemplate{headline}{
+ \leavevmode
+ \vskip1cm
+ \hspace{0.024\paperwidth}%
+ \begin{minipage}[c]{0.70\paperwidth}
+   \raggedright
+   {\color{jblue}\Huge\bfseries\inserttitle\par}
+   \vskip0.6cm
+   {\LARGE\textbf{\insertauthor}\quad\Large\insertinstitute\par}
+ \end{minipage}%
+ \hfill
+ \begin{minipage}[c]{0.22\paperwidth}\raggedleft\logouc\end{minipage}%
+ \hspace{0.024\paperwidth}
+ \vskip0.8cm
+ \hspace{0.024\paperwidth}\begin{beamercolorbox}[wd=0.952\paperwidth,colsep=0.15cm]{cboxb}\end{beamercolorbox}
+ \vskip0.5cm
+}
+
+%----------------------------------------------------------------------------------------
+%	TITLE SECTION
+%----------------------------------------------------------------------------------------
+
+\title{Reducción del sesgo de popularidad con CausalEPP y ReSN: un estudio de reproducibilidad en MovieLens-1M}
+
+\author{Ramiro Olivares}
+
+\institute{IIC3633 Sistemas Recomendadores 2026-2 \;·\; Pontificia Universidad Católica de Chile}
+
+%----------------------------------------------------------------------------------------
+
+\begin{document}
+
+\addtobeamertemplate{block end}{}{\vspace*{0.4ex}} % White space under blocks
+\addtobeamertemplate{block alerted end}{}{\vspace*{1.2ex}} % White space under highlighted (alert) blocks
+
+\setlength{\belowcaptionskip}{1ex} % White space under figures
+\setlength\belowdisplayshortskip{1ex} % White space under equations
+\setlength{\abovecaptionskip}{0.3ex}
+
+\begin{frame}[t] % The whole poster is enclosed in one beamer frame
+
+\begin{columns}[t] % The whole poster consists of three major columns, the second of which is split into two columns twice - the [t] option aligns each column's content to the top
+
+\begin{column}{\sepwid}\end{column} % Empty spacer column
+
+%========================================================================================
+\begin{column}{\onecolwid} % COLUMNA 1: problema, datos, metodología, hallazgos
+%========================================================================================
+
+%----------------------------------------------------------------------------------------
+%	INTRODUCCIÓN
+%----------------------------------------------------------------------------------------
+
+\begin{block}{Introducción}
+
+Los recomendadores tienden a mostrar lo popular: en MovieLens-1M [4], el 20\,\% de las
+películas reúne el \topVeinte{} de las interacciones$^{\ast}$ (\clave{sesgo de popularidad}).
+\clave{CausalEPP} [1] y \clave{ReSN} [2] prometen reducirlo \clave{sin perder precisión}.
+
+\vspace{0.3ex}
+\pregunta{¿Reducen CausalEPP y ReSN el sesgo de popularidad sin perder precisión cuando se
+reproducen y se replican en MovieLens-1M?}
+
+\end{block}
+
+%----------------------------------------------------------------------------------------
+%	DATOS Y PROTOCOLOS
+%----------------------------------------------------------------------------------------
+
+\begin{block}{Datos y protocolos de evaluación}
+
+\clave{MovieLens-1M} [4]: 6.040 usuarios, 3.706 películas, 1.000.209 calificaciones
+(\itemsFiltrado{} películas tras el filtrado; Gini \giniItems$^{\ast}$).
+
+\begin{table}
+\centering
+\input{tablas/tab_datos.tex}
+\end{table}
+
+\begin{itemize}
+\item \clave{Temporal}: último 10\,\% del tiempo es val./test (\clave{ambos}).
+\item \clave{Common}: split aleatorio; el test hereda el sesgo.
+\item \clave{Debiased}: cada ítem aparece a lo más $k$ veces en test.
+\item \clave{Uniform} (Coat [8], Yahoo!R3 [9]): exposición al azar.
+\end{itemize}
+
+\end{block}
+
+%----------------------------------------------------------------------------------------
+%	METODOLOGÍA
+%----------------------------------------------------------------------------------------
+
+\begin{block}{Metodología}
+
+\clave{CausalEPP} [1] (extiende TIDE [5]): popularidad $p_i(t)$ y sensibilidad $s_u$ del usuario:
+\[ \hat y_{ui}=\mathrm{softplus}(\mathbf{e}_u^{\top}\mathbf{e}_i)\,
+   \tanh\!\big(q_i+e^{-\alpha|s_u-p_i(t)|}\,c_i\big) \]
+
+\clave{ReSN} [2]: el 1.\textsuperscript{er} vector singular $\mathbf{q}_1$ de los scores $Y$ apunta a la
+popularidad; se penaliza la norma espectral:
+\[ \mathcal{L}=\mathcal{L}_{\text{rec}}+\lambda\,
+   \lVert YY^{\top}\mathbf{e}\rVert^2 / \lVert Y^{\top}\mathbf{e}\rVert^2 \quad\text{(Ec.~5)} \]
+
+\begin{itemize}
+\item \clave{Baselines}: Random, MostPop, MF, LightGCN [3], IPS [8], PD y PDA [6], DICE [7], TIDE [5].
+\item \clave{Métricas @20}: Recall, NDCG, novedad, cobertura y \emph{cuota popular}
+(top-20 en los ítems más populares).
+\end{itemize}
+
+\end{block}
+
+%----------------------------------------------------------------------------------------
+%	SETUP EXPERIMENTAL
+%----------------------------------------------------------------------------------------
+
+\begin{block}{Setup experimental}
+
+\begin{itemize}
+\item Colab L4; CausalEPP oficial con parches; ReSN propio.
+\item LightGCN: \hpCapas{} capas, dim.\ \hpDim, lr \hpLr. MF: dim.\ \hpResnDim, lr \hpResnLr.
+\item Época elegida en validación; 3 semillas; test $t$.
+\end{itemize}
+
+\begin{table}
+\centering
+\input{tablas/tab_setup.tex}
+\caption{\nCorridas{} corridas, unas \horasGPU{} h de GPU (entrenamiento).}
+\end{table}
+
+\end{block}
+
+\end{column} % End of the first column
+
+\begin{column}{\sepwid}\end{column} % Empty spacer column
+
+%========================================================================================
+\begin{column}{\twocolwid} % COLUMNA 2: resultados principales
+%========================================================================================
+
+%----------------------------------------------------------------------------------------
+%	REPLICACIÓN: CAUSALEPP EN MOVIELENS-1M
+%----------------------------------------------------------------------------------------
+
+\begin{block}{Replicación: CausalEPP en MovieLens-1M (split temporal, LightGCN)}
+
+\begin{columns}[t,totalwidth=\twocolwid] % Split up the two columns wide column
+
+\begin{column}{0.56\twocolwid}
+\begin{table}
+\centering
+\input{tablas/tab_cepp_ml1m.tex}
+\caption{CausalEPP y baselines en test; media $\pm$ d.e. de las semillas. En negrita, el mejor de cada columna.
+$\dagger$\,Evaluador de ReSN: su NDCG usa otro ideal.}
+\end{table}
+
+\vspace{0.6ex}
+\clave{CausalEPP vs.\ LightGCN}: la cuota popular baja de \popBase{} a \popCEPP{} ($p=\pPopCEPP$) y el
+\clave{NDCG no cambia} ($p=\pNdcgCEPP$). \clave{Frente a TIDE}, su antecesor, no hay diferencia significativa
+(NDCG \relNdcgTIDE, $p=\pNdcgTIDE$). Test $t$ de Welch.
+
+\vspace{0.5ex}
+\clave{Valor de $\boldsymbol{\alpha}$} (Fig.~\ref{fig:alpha}, arriba): $\alpha=0$ anula la sensibilidad personal (lo nuevo frente a TIDE);
+deja igual el NDCG (\relAlphaCero), pero sube la cuota popular de \popAlphaPaper{} a \popAlphaCero.
+
+\vspace{0.5ex}
+\clave{Backbone} (abajo): con MF, CausalEPP sube el NDCG \relNdcgMF{} ($p=\pNdcgMF$), pero también la
+cuota popular \relPopMF{} ($p=\pPopMF$).
+
+\vspace{0.5ex}
+\clave{CausalEPP-Inv} (la implementamos) no mejora en test: \relInvML{} en ML-1M y \relInvAmz{} en Amazon
+($p\geq\pInvAmz$); el paper reporta \relInvPaperMin--\relInvPaperMax.
+\end{column}
+
+\begin{column}{0.40\twocolwid}
+\begin{figure}
+\includegraphics[width=\linewidth]{fig_cepp_alpha_backbone.pdf}
+\caption{Resultados en test. Arriba: cambio respecto de $\alpha=0{,}5$. Abajo: cambio respecto
+del propio backbone; barras de error: d.e.\ de las semillas.}
+\label{fig:alpha}
+\end{figure}
+\end{column}
+
+\end{columns} % End of the split of column 2
+
+\end{block}
+
+%----------------------------------------------------------------------------------------
+%	REPRODUCCIÓN Y ANÁLISIS DE PARÁMETROS: RESN
+%----------------------------------------------------------------------------------------
+
+\begin{block}{Reproducción y análisis de parámetros: ReSN ($\lambda$ entre 0 y 0,1, 3 semillas)}
+
+\begin{figure}
+\includegraphics[width=\linewidth]{fig_resn_lambda.pdf}
+\caption{Al subir $\lambda$ bajan $\sigma_1/\sigma_2$ y la cuota popular; el NDCG sube en
+Debiased y cae en Common.}
+\end{figure}
+
+\begin{columns}[t,totalwidth=\twocolwid]
+
+\begin{column}{0.42\twocolwid}
+\begin{figure}
+\includegraphics[width=0.84\linewidth]{fig_resn_espectro.pdf}
+\caption{Espectro de $\sigma(UV^{\top})$, ML-1M Debiased (3 semillas).}
+\end{figure}
+\end{column}
+
+\begin{column}{0.54\twocolwid}
+\begin{itemize}
+\item \clave{NDCG con $\lambda=0{,}1$}: \relNdcgDebA{} en Debiased ($p=\pNdcgDebA$), como dice el
+paper; \relNdcgComA{} en Common ($p=\pNdcgComA$); sin diferencia significativa en el split
+temporal ($p\geq\pNdcgTmpA$).
+\item \clave{Mecanismo}: en MF, $\cos(\mathbf{q}_1,\text{pop.})\approx\cosMFmax$, \clave{la premisa
+se confirma}. ReSN baja $\sigma_1$ \relSigmaUno, pero el coseno casi no cambia: reduce el peso
+de la dirección popular, no la elimina.
+\item \clave{La Ec.~(5) literal empeora}: NDCG \relPaperCom{} y $\sigma_1/\sigma_2$ sube
+(\sDoceMFCom{} → \sDocePaperCom). Su estimación de la norma cae \errNormaPaper{} bajo la real:
+el modelo anula la estimación, no $\sigma_1$.
+\end{itemize}
+\end{column}
+
+\end{columns}
+
+\end{block}
+
+\end{column} % End of the second column
+
+\begin{column}{\sepwid}\end{column} % Empty spacer column
+
+%========================================================================================
+\begin{column}{\onecolwid} % COLUMNA 3: datos originales, espectro, conclusiones
+%========================================================================================
+
+%----------------------------------------------------------------------------------------
+%	REPRODUCCIÓN EN LOS DATOS ORIGINALES
+%----------------------------------------------------------------------------------------
+
+\begin{block}{Reproducción: paper vs.\ nuestro resultado}
+
+\begin{figure}
+\includegraphics[width=\linewidth]{fig_paper_vs_nuestro.pdf}
+\caption{Mejora del NDCG sobre el baseline: la reportada (Tabla 1 de [1], Tabla 3 de [2]) y
+la nuestra. Base: LightGCN (CausalEPP) y MF (ReSN, $\lambda$ elegido en validación).}
+\end{figure}
+
+\begin{itemize}
+\item Solo en \clave{Amazon-Music} [11] la mejora alcanza a la reportada. En \clave{Ciao} [10] CausalEPP queda bajo
+PDA y TIDE, salvo al cargar la popularidad temporal (\relPopCiaoBase).
+\item ReSN mejora menos de lo reportado. El NDCG@5 absoluto (0,56--0,68 vs.\ 0,03) no es comparable:
+el paper ordena solo ítems de test; nosotros, todo el catálogo.
+\end{itemize}
+
+\end{block}
+
+%----------------------------------------------------------------------------------------
+%	HALLAZGOS DE REPRODUCIBILIDAD
+%----------------------------------------------------------------------------------------
+
+\begin{block}{Hallazgos de reproducibilidad}
+
+\begin{itemize}
+\item \clave{CausalEPP}: un \cod{iloc} no termina; el ``test'' es validación; Ciao no carga la popularidad
+temporal; falta la inferencia de las Ec.~14--15; corridas paralelas comparten checkpoint.
+\item \clave{ReSN}: no corre; el código no es la Ec.~(5); elige la época en test (+\inflTmpMax).
+\end{itemize}
+
+\end{block}
+
+%----------------------------------------------------------------------------------------
+%	CONCLUSIONES
+%----------------------------------------------------------------------------------------
+
+\begin{alertblock}{Conclusiones}
+
+\begin{itemize}
+\item \clave{Reproducción parcial}: solo Amazon-Music alcanza la mejora reportada.
+\item \clave{Menos sesgo y más precisión no van juntos}: CausalEPP con LightGCN baja la cuota popular
+\relPopCEPP{} sin ganar NDCG; con MF gana NDCG, pero sube la cuota popular. ReSN solo gana con test Debiased.
+\item \clave{Lo nuevo de CausalEPP aporta poco}: no supera a TIDE e Inv no mejora en test.
+\item \clave{El protocolo pesa más que el método}.
+\end{itemize}
+\nota{Limitaciones: algunos baselines y $\alpha$ con 1 semilla; test de 126 usuarios.}
+
+\end{alertblock}
+
+%----------------------------------------------------------------------------------------
+%	REFERENCIAS
+%----------------------------------------------------------------------------------------
+
+\vspace{-0.5ex}
+{\footnotesize
+\textbf{Referencias.}
+[1] Tan et al., CausalEPP, KDD 2025.
+[2] Lin et al., ReSN, WSDM 2025.
+[3] He et al., LightGCN, SIGIR 2020.
+[4] Harper y Konstan, The MovieLens Datasets, ACM TiiS 2015.
+[5] Zhao et al., TIDE, IEEE TKDE 2023.
+[6] Zhang et al., PD/PDA, SIGIR 2021.
+[7] Zheng et al., DICE, WWW 2021.
+[8] Schnabel et al., Recommendations as Treatments (IPS, Coat), ICML 2016.
+[9] Marlin y Zemel, Yahoo!R3, RecSys 2009.
+[10] Tang et al., eTrust (Ciao), KDD 2012.
+[11] He y McAuley, Ups and Downs (Amazon), WWW 2016.
+
+\vspace{0.3ex}
+$^{\ast}$\,Cálculo propio sobre ML-1M filtrado por CausalEPP (\itemsFiltrado{} películas,
+\interaccionesFiltrado{} interacciones).\par}
+\ifx\repo\empty\else{\small\vspace{1ex}\textbf{Código y resultados:} \texttt{\repo}\par}\fi
+
+\end{column} % End of the third column
+
+\begin{column}{\sepwid}\end{column} % Empty spacer column
+
+\end{columns} % End of all the columns in the poster
+
+\end{frame} % End of the enclosing frame
+
+\end{document}

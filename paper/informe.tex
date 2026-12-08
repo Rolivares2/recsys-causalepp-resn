@@ -1,0 +1,222 @@
+%%%%%%%% Informe final IIC3633 (plantilla ICML 2025) %%%%%%%%%%%%%%%%%
+% Tablas (tablas/*.tex) y figuras (figs/*.pdf) generadas por
+%   poster/scripts/generar_figuras_y_tablas.py  (repositorio del proyecto)
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{booktabs} % for professional tables
+\usepackage{hyperref}
+
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+\usepackage[accepted]{icml2025}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% --- español y cifras del proyecto
+\usepackage[utf8]{inputenc}
+\IfFileExists{spanish.ldf}{%
+  \usepackage[spanish,es-nodecimaldot,es-tabla,es-noshorthands]{babel}}{%
+  \AtBeginDocument{\renewcommand{\tablename}{Tabla}\renewcommand{\figurename}{Figura}%
+    \renewcommand{\refname}{Referencias}\renewcommand{\abstractname}{Resumen}}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{03BB}{\ensuremath{\lambda}}
+\makeatletter\AtBeginDocument{\def\fnum@figure{Figura \thefigure}\def\fnum@table{Tabla \thetable}}\makeatother
+\input{tablas/cifras.tex}
+\newcommand{\cod}[1]{\texttt{\small #1}}
+\newcommand{\repourl}{\url{https://github.com/Rolivares2/recsys-causalepp-resn}}
+
+\icmltitlerunning{Sesgo de popularidad: CausalEPP y ReSN}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{Reducción del sesgo de popularidad con CausalEPP y ReSN: un estudio de reproducibilidad en MovieLens-1M}
+
+\begin{icmlauthorlist}
+\icmlauthor{Ramiro Olivares Vargas}{uc}
+\end{icmlauthorlist}
+
+\icmlcorrespondingauthor{Ramiro Olivares Vargas}{rolivaresv@uc.cl}
+\icmlaffiliation{uc}{Pontificia Universidad Católica de Chile, Santiago, Chile. Proyecto final IIC3633 Sistemas Recomendadores (2026-2)}
+
+\icmlkeywords{sesgo de popularidad, reproducibilidad, sistemas recomendadores}
+
+\vskip 0.3in
+]
+
+\makeatletter\renewcommand{\ICML@appearing}{}\makeatother
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Los Sistemas Recomendadores entrenados en base a interacciones históricas tienden a sobre-recomendar los ítems populares. Este trabajo reproduce y replica dos métodos recientes que prometen disminuir el sesgo de popularidad a la vez que mantienen la precisión: CausalEPP (KDD 2025), que modela la popularidad que evoluciona en el tiempo y la sensibilidad de cada usuario a ella, y ReSN (WSDM 2025), que penaliza la norma espectral de la matriz de puntajes. Los evaluamos en sus datasets originales y los replicamos en MovieLens-1M con tres splits (temporal, Common y Debiased), con selección de época en validación, tres semillas y pruebas de significancia. La reproducción es parcial: CausalEPP alcanza la mejora reportada por los autores solo en Amazon-Music, y ReSN no la alcanza en ML-1M. En ML-1M, CausalEPP con LightGCN reduce la cuota de popularidad en el top-20 un 24\,\% sin cambiar el NDCG, pero no supera a su antecesor TIDE. Por su parte, ReSN solo mejora el NDCG cuando el test está corregido por popularidad. Concluimos que la reducción del sesgo y la ganancia de precisión dependen más del backbone y del protocolo de evaluación que del método.
+
+\smallskip\noindent\textbf{Código y datos:} \repourl
+\end{abstract}
+
+% =====================================================================
+\section{Introducción}
+\label{intro}
+Tenemos el siguiente problema: un recomendador aprende de lo que los usuarios ya consumieron, y lo que consumen suele estar concentrado en unos pocos ítems. En MovieLens-1M, el 20\,\% de las películas reúne el \topVeinte{} de las interacciones. Los modelos que fueron entrenados con estos datos no solo heredan esta concentración, sino que además la amplifican, porque recomiendan lo popular más de lo que su popularidad realmente justifica~\citep{steck2011popularity}. Este sesgo de popularidad reduce la novedad y la cobertura, y perjudica a los ítems de nicho y a los usuarios con gustos poco comunes.
+
+La motivación tras este trabajo nace del interés de evaluar dos trabajos recientes que atacan este problema con ideas distintas. CausalEPP~\citep{tan2025causalepp} lo trata como un problema causal: separa la calidad de un ítem de su popularidad del momento y modela, para cada usuario, cuánto sigue las modas (lo que se llama sensibilidad a la popularidad). ReSN~\citep{lin2025resn}, por su parte, lo explica desde un punto de vista algebraico: la primera dirección singular de la matriz de puntajes coincide con la popularidad, y penalizar su valor singular reduce la amplificación. Ambos papers reportan menos sesgo y más precisión. Este trabajo busca verificar esa promesa, porque muchos resultados publicados no se sostienen al reproducirlos con baselines bien ajustados~\citep{ferraridacrema2019progress,rendle2020ncf}, y porque estos dos métodos se evalúan con protocolos, datasets y métricas distintos, lo que impide compararlos entre sí o saber cuánto sesgo eliminan realmente.
+
+El trabajo realizado estuvo guiado por las siguientes preguntas de investigación:
+\begin{itemize}
+    \item \textbf{P1.} ¿Se sostienen las mejoras reportadas al ejecutar el código de los autores en sus datos?
+    \item \textbf{P2.} ¿Reducen CausalEPP y ReSN el sesgo de popularidad sin perder precisión en MovieLens-1M, con un protocolo común a ambos y selección del modelo en validación?
+\end{itemize}
+
+% =====================================================================
+\section{Revisión del estado del arte}
+Las formas de corregir el sesgo de popularidad se pueden agrupar en tres. La primera es reponderar: IPS~\citep{schnabel2016ips} le da a cada interacción un peso inverso a su probabilidad de exposición, que se aproxima con la popularidad. La segunda es causal: PD y PDA~\citep{zhang2021pda} tratan la popularidad como un confusor que se quita (o se ajusta) al recomendar, DICE~\citep{zheng2021dice} separa en cada usuario e ítem un vector de interés y otro de conformidad, y TIDE~\citep{zhao2023tide} separa la calidad del ítem de su popularidad pasajera, que modela con un decaimiento en el tiempo. CausalEPP extiende TIDE con la sensibilidad personal de cada usuario. La tercera es regularizar el entrenamiento, que es lo que hace ReSN: no modela la causa, sino que penaliza directamente la dirección de la popularidad en los puntajes. Todos estos métodos, salvo ReSN, son los baselines de CausalEPP.
+
+% =====================================================================
+\section{Solución al problema trabajado}
+Como el trabajo es de reproducibilidad, la solución son los dos métodos que estudiamos.
+
+\subsection{CausalEPP}
+CausalEPP predice el puntaje del usuario $u$ para el ítem $i$ en el instante $t$ como
+\begin{equation}
+\begin{split}
+\hat y_{ui}(t)={}&\operatorname{softplus}(\mathbf e_u^{\top}\mathbf e_i)\\
+&\cdot\tanh\Big(\operatorname{softplus}(q_i)\,f_i\\
+&+\operatorname{softplus}(b_i)\,P_i(t)\,e^{-\alpha\,|p_i(t)-s_u(t)|}\Big).
+\end{split}
+\label{eq:cepp}
+\end{equation}
+El primer factor es la afinidad usuario-ítem que entrega el \emph{backbone}, que es el modelo base: LightGCN~\citep{he2020lightgcn} o MF~\citep{koren2009mf}. Dentro de la $\tanh$ se suman dos cosas. La \emph{calidad} es la popularidad histórica del ítem $f_i$ por un peso aprendido $q_i$. La \emph{conformidad} es la popularidad reciente $P_i(t)$, que decae exponencialmente en el tiempo, multiplicada por un \emph{alineamiento} que compara la popularidad local del ítem $p_i(t)$ con la sensibilidad del usuario $s_u(t)$, que es la fracción de su historial que cae en los ítems más populares de cada momento. Si el usuario sigue las modas al mismo nivel que el ítem, el alineamiento vale 1; si no, tiende a 0. El parámetro $\alpha$ (0,5 por defecto) regula qué tan estricta es esa comparación. TIDE es el mismo modelo sin $f_i$ y sin alineamiento. La variante \textbf{CausalEPP-Inv}, que es la principal del paper, pronostica $p_i$ y $s_u$ al instante de test antes de recomendar.
+
+\subsection{ReSN}
+ReSN parte de MF, con puntajes $Y=UV^{\top}$, y le suma a la pérdida un término que estima el cuadrado del primer valor singular $\sigma_1$ de $Y$:
+\begin{equation}
+\mathcal L=\mathcal L_{\text{rec}}+\lambda\,\frac{\lVert YY^{\top}\mathbf e\rVert^2}{\lVert Y^{\top}\mathbf e\rVert^2},
+\label{eq:resn}
+\end{equation}
+donde $\mathbf e$ es un vector de unos. $Y^{\top}\mathbf e$ es la ``popularidad predicha'' de cada ítem, y el cociente es una iteración del método de la potencia que estima $\sigma_1^2$. Penalizarlo achica $\sigma_1$, que es la dirección de la popularidad, y $\lambda$ fija cuánto pesa la penalización. La Ec.~(\ref{eq:resn}) es la Ec.~5 del paper; el código oficial usa otra variante (puntajes después de la sigmoide, solo los usuarios del lote y sin gradiente en la dirección).
+
+% =====================================================================
+\section{Dataset}
+\label{sec:dataset}
+Nuestro dataset principal es MovieLens-1M~\citep{harper2015movielens}: 6.040 usuarios, 3.706 películas y 1.000.209 calificaciones entre 2000 y 2003. Ninguno de los dos papers lo usa con split temporal, así que lo usamos para replicar. La Tabla~\ref{tab:datos} muestra los tres splits. El temporal lo armamos nosotros aplicando a ML-1M el preprocesamiento de CausalEPP, y lo exportamos al formato de ReSN para que ambos usen exactamente los mismos datos. Como casi todas las calificaciones son de 2000, el último décimo del periodo deja un test chico: 2.758 interacciones de 126 usuarios. Common es el split de los autores de ReSN y Debiased se saca de él con su procedimiento.
+
+\begin{table}[t]
+\caption{Splits de MovieLens-1M (interacciones).}
+\label{tab:datos}
+\vskip 0.1in
+\begin{center}\small
+\input{tablas/tab_datos.tex}
+\end{center}
+\vskip -0.1in
+\end{table}
+
+Para reproducir usamos además los datos de cada paper: Ciao y Amazon-Music para CausalEPP (con su split temporal), y Coat y Yahoo!R3, que tienen un test de exposición aleatoria, para ReSN.
+
+% =====================================================================
+\section{Metodología utilizada}
+\textbf{Protocolos.} En el \emph{temporal} el último décimo del tiempo se reparte entre validación y test, lo que imita usar el recomendador sin conocer el futuro. En \emph{Common} el split es aleatorio y el test hereda el sesgo de popularidad. En \emph{Debiased} el test se remuestrea para que cada ítem aparezca más o menos la misma cantidad de veces.
+
+\textbf{Métricas.} Precisión con Recall@20 y NDCG@20. Sesgo con tres métricas que agregamos nosotros, porque los papers no las reportan: la \emph{cuota popular} (fracción del top-20 que cae en el grupo de ítems más popular, dividiendo el catálogo en cinco grupos con la misma popularidad total), la \emph{novedad} ($-\log_2 p(i)$ promedio) y la \emph{cobertura} (fracción del catálogo que aparece en alguna lista). El NDCG de CausalEPP y el de ReSN se normalizan distinto, así que solo se comparan dentro de cada método.
+
+\textbf{Baselines.} Para CausalEPP, los del paper que están en su repositorio: LightGCN y MF sin corrección, IPS, PD, PDA, DICE y TIDE, todos con el mismo backbone, split y evaluador. Para ReSN, MF. Agregamos Random y MostPop como referencia.
+
+\textbf{Implementación.} De CausalEPP usamos el código oficial con parches mínimos: evaluar al final en test (el original vuelve a evaluar en validación), arreglar un error de indexación, cargar la popularidad temporal donde faltaba, implementar CausalEPP-Inv, hacer configurable $\alpha$ y agregar las métricas de sesgo. En ML-1M usamos los hiperparámetros que los autores fijan para Ciao (LightGCN de 2 capas, dimensión 64, tasa 0,01, hasta 200 épocas). El código de ReSN no se puede ejecutar (le faltan módulos y exige TensorFlow 1.15), así que lo reimplementamos en PyTorch con su misma configuración (MF de dimensión 256, Adam con tasa 0,002, 4 negativos por positivo) y con las dos variantes del regularizador.
+
+\textbf{Selección y estadística.} Los dos códigos originales eligen la mejor época mirando el test; nosotros la elegimos en validación. Corrimos cada configuración principal con tres semillas y comparamos con la prueba $t$ de Welch (métodos distintos) o pareada (variantes del mismo método). En total fueron \nCorridas{} entrenamientos, unas \horasGPU{} horas en una GPU L4 de Colab.
+
+% =====================================================================
+\section{Análisis de parámetros}
+\label{sec:param}
+\textbf{$\alpha$ en CausalEPP.} En la Figura~\ref{fig:alpha} (arriba), el NDCG casi no cambia entre $\alpha=0$ y $\alpha=2$, pero la cuota popular tiene su mínimo justo en el valor del paper. Con $\alpha=0$, que apaga la sensibilidad personal, sube de \popAlphaPaper{} a \popAlphaCero. Con $\alpha$ grande también sube, porque el alineamiento se va a 0, se pierde la conformidad y queda solo la calidad, que favorece a los clásicos más vistos. Esto es de una sola semilla.
+
+\textbf{Backbone.} En la Figura~\ref{fig:alpha} (abajo) el efecto se invierte al cambiar LightGCN por MF: con MF, CausalEPP sube el NDCG \relNdcgMF{} ($p=\pNdcgMF$), pero también sube la cuota popular \relPopMF{} ($p=\pPopMF$).
+
+\begin{figure}[t]
+\vskip 0.1in
+\begin{center}
+\centerline{\includegraphics[width=\columnwidth]{figs/fig_cepp_alpha_backbone.pdf}}
+\caption{CausalEPP en ML-1M (temporal). Arriba: cambio respecto de $\alpha=0{,}5$ (semilla 20). Abajo: cambio de TIDE y CausalEPP respecto de su backbone (3 semillas).}
+\label{fig:alpha}
+\end{center}
+\vskip -0.2in
+\end{figure}
+
+\textbf{$\lambda$ en ReSN.} En la Figura~\ref{fig:lambda}, subir $\lambda$ hace lo que promete el paper: con $\lambda=0{,}1$, $\sigma_1$ baja \relSigmaUno{} y la cuota popular baja en los tres splits (por ejemplo de \popComMF{} a \popComA{} en Common). Pero el efecto en el NDCG depende del split: sube \relNdcgDebA{} en Debiased ($p=\pNdcgDebA$), baja \relNdcgComA{} en Common ($p=\pNdcgComA$) y no cambia de forma significativa en el temporal.
+
+\textbf{Ec.~5 literal.} Si el regularizador se implementa tal como está escrito en el paper, el NDCG empeora en los tres splits (\relPaperCom{} en Common) y la razón $\sigma_1/\sigma_2$ no baja, porque el modelo aprende a anular la estimación en vez de achicar $\sigma_1$.
+
+\begin{figure*}[t]
+\vskip 0.1in
+\begin{center}
+\centerline{\includegraphics[width=\textwidth]{figs/fig_resn_lambda.pdf}}
+\caption{ReSN en ML-1M según $\lambda$ ($\lambda=0$ es MF; 3 semillas): razón $\sigma_1/\sigma_2$, cuota popular y cambio del NDCG respecto de MF.}
+\label{fig:lambda}
+\end{center}
+\vskip -0.2in
+\end{figure*}
+
+% =====================================================================
+\section{Resultados obtenidos}
+\subsection{Reproducción en los datos originales (P1)}
+La Figura~\ref{fig:paper} compara la mejora de NDCG que reportan los autores con la nuestra. Solo en Amazon-Music llegamos a lo reportado (CausalEPP +79\,\% sobre LightGCN, contra 61\,\% en el paper). En Ciao obtuvimos +10\,\% contra +23\,\%, y al revisar el código encontramos la razón: solo carga la popularidad temporal en Amazon y Douban, así que en Ciao $P_i(t)=0$ y la conformidad desaparece. Al cargarla, la mejora sube a \relPopCiaoBase{} ($p=0{,}004$) y CausalEPP queda empatado con PDA. ReSN mejora menos de lo reportado en ML-1M y Coat, y en Yahoo!R3 coincide (+2\,\%).
+
+\begin{figure}[t]
+\vskip 0.1in
+\begin{center}
+\centerline{\includegraphics[width=\columnwidth]{figs/fig_paper_vs_nuestro.pdf}}
+\caption{Mejora del NDCG sobre el baseline: reportada por los autores y obtenida por nosotros.}
+\label{fig:paper}
+\end{center}
+\vskip -0.2in
+\end{figure}
+
+\subsection{CausalEPP en MovieLens-1M (P2)}
+En la Tabla~\ref{tab:cepp}, frente a LightGCN, CausalEPP baja la cuota popular de \popBase{} a \popCEPP{} (\relPopCEPP, $p=\pPopCEPP$) y sube el recall \relRecallCEPP, pero el NDCG queda igual ($p=\pNdcgCEPP$) y la cobertura baja \relCovCEPP. Frente a TIDE no hay diferencias significativas (NDCG \relNdcgTIDE, $p=\pNdcgTIDE$). IPS y DICE tienen la menor cuota popular, pero pierden entre 14 y 22\,\% de NDCG.
+
+\begin{table*}[t]
+\caption{CausalEPP y baselines en ML-1M (temporal, LightGCN, test, $K=20$). Media $\pm$ desviación estándar de las semillas. $\dagger$: evaluados con el evaluador de ReSN.}
+\label{tab:cepp}
+\vskip 0.1in
+\begin{center}\small
+\input{tablas/tab_cepp_ml1m.tex}
+\end{center}
+\vskip -0.1in
+\end{table*}
+
+\textbf{CausalEPP-Inv.} El código público calcula lo necesario para el pronóstico, pero nunca lo usa al recomendar, así que con el código oficial Inv es igual a CausalEPP. Implementamos el pronóstico del alineamiento y no mejora: \relInvML{} de NDCG en ML-1M ($p=\pInvML$) y \relInvAmz{} en Amazon-Music, contra +0,5 a +4,5\,\% en el paper. Como nuestra versión es parcial, esto no descarta la versión completa.
+
+\subsection{ReSN en MovieLens-1M (P2)}
+La Tabla~\ref{tab:resn} confirma la premisa del paper: en MF, el primer vector singular tiene coseno \cosMFmax{} con la popularidad, y ReSN baja la cuota popular en todos los splits. Pero solo gana precisión cuando el test está corregido por popularidad (Debiased); en Common pierde y en el temporal no cambia.
+
+\begin{table}[t]
+\caption{MF y ReSN en ML-1M (evaluador de ReSN, $K=20$, 3 semillas).}
+\label{tab:resn}
+\vskip 0.1in
+\begin{center}
+\resizebox{\columnwidth}{!}{\input{tablas/tab_resn_ml1m.tex}}
+\end{center}
+\vskip -0.1in
+\end{table}
+
+\subsection{Problemas encontrados en los códigos}
+Los que más afectan los resultados son: (1) CausalEPP no carga la popularidad temporal en Ciao; (2) su pérdida de calidad no entrena, porque en \cod{main.py} \cod{frequency\_j} se calcula con \cod{item\_i}, así que la pérdida es constante; (3) CausalEPP-Inv no está implementado al recomendar; (4) el ``test'' de CausalEPP es en realidad validación; (5) el código de ReSN no corre y no implementa la Ec.~5 del paper; y (6) ambos eligen la época mirando el test, lo que en ReSN infla el NDCG hasta \inflTmpMax.
+
+% =====================================================================
+\section{Conclusiones}
+Sobre P1, la reproducción es parcial: CausalEPP llega a lo reportado en Amazon-Music, en Ciao solo después de corregir la carga de datos, y ReSN queda bajo lo reportado. Sobre P2, ninguno de los dos logra a la vez menos sesgo y más precisión en un protocolo realista: CausalEPP con LightGCN reduce el sesgo sin ganar NDCG, con MF gana NDCG pero con más sesgo, y ReSN reduce el sesgo siempre, pero solo gana precisión con el test corregido. Además, lo que diferencia a CausalEPP de TIDE aporta poco. En resumen, el resultado depende más del backbone y del protocolo que del método.
+
+Las principales limitaciones son que el test temporal tiene solo 126 usuarios, que usamos tres semillas (y una en el barrido de $\alpha$ y algunos baselines), que no ajustamos hiperparámetros en ML-1M y que nuestra versión de CausalEPP-Inv es parcial. Como trabajo futuro quedan usar más semillas, un split temporal con más usuarios de test, corregir la pérdida de calidad e implementar completo CausalEPP-Inv.
+
+\section*{Código y uso de IA}
+El código, los notebooks ejecutados, los resultados de todas las corridas y los scripts que generan las tablas y figuras están en \repourl, con un \cod{README.md} que explica cómo replicar todo. Usamos Claude Sonnet (Anthropic) para escribir y depurar el código.
+
+\bibliography{referencias}
+\bibliographystyle{icml2025}
+
+\end{document}

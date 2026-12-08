@@ -1,0 +1,40 @@
+{
+ "recall": [
+  0.09124725240671873
+ ],
+ "precision": [
+  0.08214285714285716
+ ],
+ "ndcg": [
+  0.09265716008877568
+ ],
+ "averageRating": [
+  3.8621776435624584
+ ],
+ "recall@3": [
+  0.21037534945115105
+ ],
+ "precision@3": [
+  0.4144144144144144
+ ],
+ "best_epoch": 0,
+ "mrr": [
+  0.1459260405384909
+ ],
+ "pop_share": [
+  0.7420634920634921
+ ],
+ "novelty": [
+  9.299988576003882
+ ],
+ "coverage": [
+  0.10860655737704918
+ ],
+ "dataset": "MovieLens-1M",
+ "backbone": "LightGCN",
+ "method": "base",
+ "seed": 22,
+ "eval_split": "test",
+ "topk": 20,
+ "model_path": "model/MovieLens-1M/2026-11-30 19.49.59_LightGCN_base.pth"
+}

@@ -1,0 +1,6 @@
+# Mejora de CausalEPP-Inv sobre CausalEPP reportada por los autores (NDCG@20, LightGCN).
+# Fuente: Tan et al., KDD 2025 (arXiv 2505.14310v2), Tabla 1, filas "CausalEPP" y "CausalEPP-Inv".
+dataset,ndcg_causalepp,ndcg_inv
+Ciao,0.0112,0.0117
+Amazon-Music,0.0145,0.0149
+Douban-Movie,0.0736,0.0740
