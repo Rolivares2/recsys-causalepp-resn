@@ -1,7 +1,7 @@
-# Menos sesgo no siempre es más precisión: reproducibilidad de CausalEPP y ReSN
-
+# Reducción del sesgo de popularidad con CausalEPP y ReSN: un estudio de reproducibilidad en MovieLens-1M
 Proyecto final de **IIC3633 Sistemas Recomendadores (2026-2)**, Pontificia Universidad Católica de Chile.
-Autor: Ramiro Olivares. Tipo de proyecto: replicabilidad y reproducibilidad.
+Autor: Ramiro Olivares. 
+Tipo de proyecto: replicabilidad y reproducibilidad.
 
 Reproducimos **CausalEPP** (Tan et al., KDD 2025; repo oficial `ShiyinTan/CausalEPP`, commit `df5be0c`) y
 **ReSN** (Lin et al., WSDM 2025; repo oficial `LIN452/ReSN`, commit `a190a07`) en sus datos originales y los
@@ -100,4 +100,4 @@ de los autores) para medir cuánto infla los resultados.
 
 ## Uso de IA
 
-Se usó Claude Sonnet (Anthropic) para escribir y depurar el código. Enlace a la conversación: [COMPLETAR]
+Se usó Claude Sonnet (Anthropic) para escribir y depurar el código.
